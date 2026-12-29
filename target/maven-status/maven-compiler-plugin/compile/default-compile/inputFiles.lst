@@ -1,0 +1,17 @@
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\config\DataSeeder.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\controller\DocumentController.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\controller\GlobalExceptionHandler.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\controller\SearchController.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\dto\IndexDocumentRequest.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\dto\IndexStatsDto.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\dto\SearchResponseDto.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\dto\SearchResultDto.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\dto\TermInspectionDto.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\engine\Bm25Scorer.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\engine\InvertedIndex.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\engine\SnippetGenerator.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\engine\TextAnalyzer.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\model\DocumentEntity.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\repository\DocumentRepository.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\SearchEngineApplication.java
+C:\Users\aadar\Downloads\SearchEngineProj\src\main\java\com\example\searchengine\service\SearchEngineService.java

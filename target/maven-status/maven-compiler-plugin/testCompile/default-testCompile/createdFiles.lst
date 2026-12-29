@@ -1,0 +1,3 @@
+com\example\searchengine\engine\InvertedIndexAndBm25Test.class
+com\example\searchengine\SearchEngineIntegrationTest.class
+com\example\searchengine\controller\SearchControllerTest.class

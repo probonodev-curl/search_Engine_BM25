@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MiniSearch — Spring Boot Search Engine</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-2: #273449;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --good: #34d399;
+            --danger: #f87171;
+            --mark-bg: rgba(250, 204, 21, 0.28);
+            --mark-text: #fde047;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.55;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 28px 18px 64px;
+        }
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.55rem;
+            letter-spacing: -0.02em;
+        }
+        h1 span { color: var(--accent); }
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.92rem;
+            margin-top: 2px;
+        }
+        .header-links {
+            display: flex;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+        .pill-link {
+            color: var(--accent);
+            text-decoration: none;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+        .pill-link:hover { border-color: var(--accent); }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            padding: 10px 16px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-btn.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+        .panel { display: none; }
+        .panel.active { display: block; }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        input[type="text"], input[type="url"], textarea, select {
+            width: 100%;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.96rem;
+            font-family: inherit;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .search-bar input { flex: 1; min-width: 220px; }
+        button.primary {
+            background: var(--accent);
+            color: #082f49;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.94rem;
+        }
+        button.primary:hover { background: var(--accent-hover); }
+        button.danger {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid rgba(248, 113, 113, 0.4);
+            border-radius: 6px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.82rem;
+        }
+        button.danger:hover { background: rgba(248, 113, 113, 0.12); }
+
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+        .token-chip {
+            display: inline-block;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--accent);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.8rem;
+            margin-right: 4px;
+        }
+        .result-title {
+            margin: 0 0 4px;
+            font-size: 1.12rem;
+            color: var(--accent);
+        }
+        .result-meta {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .score-badge {
+            color: var(--good);
+            font-weight: 700;
+            font-family: ui-monospace, monospace;
+        }
+        mark {
+            background: var(--mark-bg);
+            color: var(--mark-text);
+            padding: 0 3px;
+            border-radius: 3px;
+        }
+        .explain-box {
+            margin-top: 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.82rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 6px 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        th { color: var(--muted); font-weight: 600; }
+
+        .form-grid {
+            display: grid;
+            gap: 12px;
+        }
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+        .status-msg {
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        .status-ok { color: var(--good); }
+        .status-err { color: var(--danger); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .stat-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+        }
+        .stat-val {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .stat-label { font-size: 0.82rem; color: var(--muted); }
+        .term-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 5px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.83rem;
+            margin: 3px;
+        }
+        .term-pill:hover { border-color: var(--accent); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <h1>Mini<span>Search</span></h1>
+            <div class="subtitle">Beginner-friendly Java 27 + Spring Boot 4 Search Engine (Inverted Index + BM25 + H2 SQL)</div>
+        </div>
+        <div class="header-links">
+            <a class="pill-link" href="/api/index/stats" target="_blank">JSON Stats API</a>
+            <a class="pill-link" href="/h2-console" target="_blank">H2 SQL Console</a>
+        </div>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('search', this)">1. Search</button>
+        <button class="tab-btn" onclick="switchTab('docs', this)">2. Add &amp; Manage Docs</button>
+        <button class="tab-btn" onclick="switchTab('index', this)">3. Inspect Inverted Index</button>
+    </div>
+
+    <!-- TAB 1: SEARCH -->
+    <section id="tab-search" class="panel active">
+        <div class="card">
+            <form class="search-bar" onsubmit="event.preventDefault(); runSearch();">
+                <input id="queryInput" type="text" placeholder="Try: inverted index, bm25, spring boot, jpa..." value="spring boot" />
+                <button class="primary" type="submit">Search</button>
+            </form>
+            <div class="meta-row">
+                <div id="searchMeta">Enter a query to search indexed documents.</div>
+                <label style="display:inline-flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+                    <input type="checkbox" id="explainToggle" checked onchange="runSearch()" />
+                    Show BM25 score breakdown
+                </label>
+            </div>
+        </div>
+        <div id="resultsContainer"></div>
+    </section>
+
+    <!-- TAB 2: ADD & MANAGE DOCUMENTS -->
+    <section id="tab-docs" class="panel">
+        <div class="card">
+            <h3 style="margin-top:0;">Index a New Document</h3>
+            <form class="form-grid" onsubmit="event.preventDefault(); addDocument();">
+                <div>
+                    <label for="docTitle">Title *</label>
+                    <input id="docTitle" type="text" required placeholder="e.g. How Database Indexes Speed Up Queries" />
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 180px; gap:12px;">
+                    <div>
+                        <label for="docUrl">URL (optional)</label>
+                        <input id="docUrl" type="text" placeholder="https://example.local/db-indexes" />
+                    </div>
+                    <div>
+                        <label for="docCategory">Category</label>
+                        <input id="docCategory" type="text" placeholder="database" value="general" />
+                    </div>
+                </div>
+                <div>
+                    <label for="docContent">Content *</label>
+                    <textarea id="docContent" rows="4" required placeholder="Write or paste text here. It will be saved to H2 SQL and tokenized into the inverted index immediately."></textarea>
+                </div>
+                <div>
+                    <button class="primary" type="submit">Save &amp; Index Document</button>
+                    <div id="docStatus" class="status-msg"></div>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">All Indexed Documents (<span id="docCount">0</span>)</h3>
+            <div id="docList"></div>
+        </div>
+    </section>
+
+    <!-- TAB 3: INSPECT INVERTED INDEX -->
+    <section id="tab-index" class="panel">
+        <div class="card">
+            <h3 style="margin-top:0;">Inverted Index Overview</h3>
+            <div class="stats-grid" id="statsGrid"></div>
+            <div style="margin-bottom:8px; font-size:0.88rem; color:var(--muted);">
+                Click any top vocabulary word below (or type your own) to inspect its postings list:
+            </div>
+            <div id="topTerms"></div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">Inspect a Word's Postings List</h3>
+            <form class="search-bar" onsubmit="event.preventDefault(); inspectTerm();">
+                <input id="termInput" type="text" placeholder="Type a single word (e.g. spring, index, bm25)..." value="spring" />
+                <button class="primary" type="submit">Inspect Term</button>
+            </form>
+            <div id="termResult" style="margin-top:14px;"></div>
+        </div>
+    </section>
+</div>
+
+<script>
+    function switchTab(name, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + name).classList.add('active');
+        if (name === 'docs') loadDocuments();
+        if (name === 'index') { loadIndexStats(); inspectTerm(); }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
+
+    async function runSearch() {
+        const q = document.getElementById('queryInput').value;
+        const explain = document.getElementById('explainToggle').checked;
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&explain=${explain}`);
+        const data = await res.json();
+
+        const tokensHtml = data.analyzedTokens.length
+            ? data.analyzedTokens.map(t => `<span class="token-chip">${escapeHtml(t)}</span>`).join('')
+            : '<span style="color:var(--muted)">none (empty or only stop words)</span>';
+
+        document.getElementById('searchMeta').innerHTML =
+            `<strong>${data.totalHits}</strong> hit(s) in <strong>${data.tookMs} ms</strong> &nbsp;|&nbsp; Analyzed tokens: ${tokensHtml}`;
+
+        const container = document.getElementById('resultsContainer');
+        if (!data.results.length) {
+            container.innerHTML = `<div class="card" style="color:var(--muted)">No matching documents found. Try another keyword or add a document in Tab 2!</div>`;
+            return;
+        }
+
+        container.innerHTML = data.results.map((r, idx) => {
+            let explainHtml = '';
+            if (explain && r.explanation && r.explanation.length) {
+                const rows = r.explanation.map(e => `
+                    <tr>
+                        <td><code>${escapeHtml(e.term)}</code></td>
+                        <td>${e.titleMatches}</td>
+                        <td>${e.bodyMatches}</td>
+                        <td>${e.documentFrequency}</td>
+                        <td>${e.idf}</td>
+                        <td><strong>+${e.bm25Contribution}</strong></td>
+                    </tr>
+                `).join('');
+                explainHtml = `
+                    <div class="explain-box">
+                        <div style="color:var(--muted); margin-bottom:6px;">Why this ranked #${idx + 1} (BM25 Breakdown):</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Term</th>
+                                    <th>Title Hits (2.5x)</th>
+                                    <th>Body Hits</th>
+                                    <th>Docs With Term</th>
+                                    <th>IDF</th>
+                                    <th>Score</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="card">
+                    <h3 class="result-title">#${idx + 1} &middot; ${escapeHtml(r.title)}</h3>
+                    <div class="result-meta">
+                        <span class="score-badge">BM25: ${r.score}</span>
+                        <span>Category: ${escapeHtml(r.category || 'general')}</span>
+                        ${r.url ? `<span>${escapeHtml(r.url)}</span>` : ''}
+                    </div>
+                    <div>${r.snippet}</div>
+                    ${explainHtml}
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function loadDocuments() {
+        const res = await fetch('/api/documents');
+        const docs = await res.json();
+        document.getElementById('docCount').textContent = docs.length;
+        const list = document.getElementById('docList');
+        if (!docs.length) {
+            list.innerHTML = '<div style="color:var(--muted)">No documents stored yet.</div>';
+            return;
+        }
+        list.innerHTML = docs.map(d => `
+            <div style="border-bottom:1px solid var(--border); padding:10px 0; display:flex; justify-content:space-between; gap:12px; align-items:flex-start;">
+                <div>
+                    <div><strong>#${d.id} ${escapeHtml(d.title)}</strong> <span class="token-chip">${escapeHtml(d.category || 'general')}</span></div>
+                    <div style="color:var(--muted); font-size:0.86rem; margin-top:4px;">${escapeHtml(d.content)}</div>
+                </div>
+                <button class="danger" onclick="deleteDocument(${d.id})">Delete</button>
+            </div>
+        `).join('');
+    }
+
+    async function addDocument() {
+        const status = document.getElementById('docStatus');
+        status.textContent = '';
+        const payload = {
+            title: document.getElementById('docTitle').value,
+            url: document.getElementById('docUrl').value,
+            category: document.getElementById('docCategory').value,
+            content: document.getElementById('docContent').value
+        };
+
+        const res = await fetch('/api/documents', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+            const created = await res.json();
+            status.className = 'status-msg status-ok';
+            status.textContent = `Indexed document #${created.id}: "${created.title}"! Switch to Search to query it.`;
+            document.getElementById('docTitle').value = '';
+            document.getElementById('docUrl').value = '';
+            document.getElementById('docContent').value = '';
+            loadDocuments();
+        } else {
+            const err = await res.json();
+            status.className = 'status-msg status-err';
+            status.textContent = `Error: ${JSON.stringify(err.fields || err)}`;
+        }
+    }
+
+    async function deleteDocument(id) {
+        await fetch(`/api/documents/${id}`, { method: 'DELETE' });
+        loadDocuments();
+    }
+
+    async function loadIndexStats() {
+        const res = await fetch('/api/index/stats');
+        const stats = await res.json();
+        document.getElementById('statsGrid').innerHTML = `
+            <div class="stat-box"><div class="stat-val">${stats.totalDocuments}</div><div class="stat-label">Indexed Documents</div></div>
+            <div class="stat-box"><div class="stat-val">${stats.uniqueTerms}</div><div class="stat-label">Unique Vocabulary Terms</div></div>
+            <div class="stat-box"><div class="stat-val">${stats.averageDocumentLength}</div><div class="stat-label">Avg Tokens / Document</div></div>
+        `;
+        document.getElementById('topTerms').innerHTML = stats.topTerms.map(t =>
+            `<button class="term-pill" onclick="document.getElementById('termInput').value='${escapeHtml(t.term)}'; inspectTerm();">
+                <span>${escapeHtml(t.term)}</span>
+                <span style="color:var(--muted); font-size:0.76rem;">(${t.documentFrequency} docs)</span>
+            </button>`
+        ).join('');
+    }
+
+    async function inspectTerm() {
+        const term = document.getElementById('termInput').value.trim();
+        if (!term) return;
+        const res = await fetch(`/api/index/terms/${encodeURIComponent(term)}`);
+        const data = await res.json();
+        const target = document.getElementById('termResult');
+
+        if (!data.normalizedTerm) {
+            target.innerHTML = `<div style="color:var(--muted)">"${escapeHtml(data.rawTerm)}" was filtered out as punctuation or a stop word.</div>`;
+            return;
+        }
+        if (!data.postings.length) {
+            target.innerHTML = `<div style="color:var(--muted)">Normalized term <code>${escapeHtml(data.normalizedTerm)}</code> is not in any document yet.</div>`;
+            return;
+        }
+
+        const rows = data.postings.map(p => `
+            <tr>
+                <td>#${p.documentId}</td>
+                <td>${escapeHtml(p.documentTitle)}</td>
+                <td>${p.titleFrequency}</td>
+                <td>${p.bodyFrequency}</td>
+                <td><code>[${p.bodyPositions.join(', ')}]</code></td>
+            </tr>
+        `).join('');
+
+        target.innerHTML = `
+            <div style="margin-bottom:8px; font-size:0.9rem;">
+                Normalized token: <span class="token-chip">${escapeHtml(data.normalizedTerm)}</span>
+                Found in <strong>${data.documentFrequency}</strong> document(s)
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Doc ID</th>
+                        <th>Title</th>
+                        <th>Title Freq</th>
+                        <th>Body Freq</th>
+                        <th>Body Token Positions</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        `;
+    }
+
+    // Run initial search on page load
+    runSearch();
+</script>
+</body>
+</html>
